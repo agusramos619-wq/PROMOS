@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Promos de zapatillas</title>
+<meta name="claude:search" content="Buscador de promociones bancarias para comprar zapatillas en Argentina. Elegís el día y tus bancos o billeteras, ponés cuánto sale el par y ves en qué tienda conviene más (Dexter, Moov, Stock Center, Grid, Open Sports, Sporting, Nike, Adidas, Puma), con descuento, tope y cuotas sin interés. Encabezado negro con verde lima, tarjetas por tienda y un mapa de la semana.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d0e0c">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zapas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* IDEA: el mismo «¿dónde conviene hoy?» de las promos bancarias, pero por tienda de zapatillas y con cuotas sin interés al lado del %.
+   COLOUR: negro asfalto + verde lima como acento, fondo claro gris cálido; TYPE: Unbounded titulares, Space Grotesk números, Inter texto */
+:root{color-scheme:light dark;--bg:light-dark(#f2f3ee,#0b0c0a);--card:light-dark(#fff,#151713);--ink:light-dark(#0d0e0c,#eef1e8);--mute:light-dark(#5c6058,#a1a69a);--line:light-dark(#dcdfd5,#272a24);--zone:light-dark(#eceee6,#1c1f19);--lime:#c6ff3d;--acc:light-dark(#3f7d00,#c6ff3d);--onacc:light-dark(#fff,#0d0e0c);--head:#0d0e0c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(4vw,14px,env(safe-area-inset-left));padding-right:max(4vw,14px,env(safe-area-inset-right))}
+button,select,input{font:500 15px Inter,sans-serif;color:var(--ink)}button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:relative;overflow:hidden;background:var(--head);color:#fff;padding:calc(30px + env(safe-area-inset-top)) 0 24px}
+header .wrap{position:relative;z-index:1}
+.shoe{position:absolute;right:-30px;top:10px;width:min(46vw,460px);color:var(--lime);opacity:.9;pointer-events:none;z-index:0}
+@media(max-width:820px){.shoe{opacity:.18;width:70vw;right:-12vw}}
+header h1{margin:0;font:800 clamp(32px,6vw,58px)/1.03 Unbounded,"Space Grotesk",sans-serif;letter-spacing:-.02em;max-width:15ch}
+header h1 mark{background:var(--lime);color:#0d0e0c;padding:0 .18em;border-radius:.18em;display:inline-block;transform:rotate(-3deg)}
+header p{margin:12px 0 18px;color:#c9cdc1;max-width:52ch}
+#upd{color:#fff;font-weight:600;white-space:nowrap}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.day{flex:none;min-width:66px;min-height:58px;border-radius:14px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font:600 15px Inter,sans-serif;display:grid;place-items:center;line-height:1.1;padding:6px 10px}
+.day small{font-weight:500;font-size:12px;opacity:.75}
+.day[aria-pressed=true]{background:var(--lime);color:#0d0e0c;border-color:var(--lime)}
+.ios{display:none;margin-top:12px;background:rgba(255,255,255,.1);border-radius:12px;padding:10px 14px;font-size:14px;color:#dfe3d6}.ios b{color:#fff}.ios button{background:none;border:0;color:#fff;text-decoration:underline;min-height:32px}
+.shareapp{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;border:0;background:var(--lime);color:#0d0e0c;font-weight:700;margin-top:14px}.shareapp svg{width:18px;height:18px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:600;z-index:9;display:none;max-width:90vw}
+.day .n{font-size:11px;font-weight:700;color:var(--lime);margin-top:2px}.day[aria-pressed=true] .n{color:#0d0e0c}
+</style>
+<header>
+  <svg class="shoe" viewBox="0 0 400 200" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M30 150c-6-30 4-62 18-82l52 10c18 4 34-6 42-22l14-28c26 18 58 44 94 62 40 20 92 22 116 40 14 10 12 28-2 32-30 8-82 10-150 10H52c-12 0-20-8-22-22z"/><path d="M30 150c60 4 250 6 330 0"/><path d="M128 66l22 14M142 48l24 16M120 86l22 12"/><path d="M220 112c30 6 72 6 110 0" opacity=".6"/><path d="M48 168h300" stroke-width="12"/></svg>
+  <div class="wrap">
+    <h1>¿Dónde conviene comprar zapatillas <mark>hoy</mark>?</h1>
+    <p>Elegí el día, marcá tus bancos y poné cuánto sale el par: te mostramos el mejor descuento y las cuotas en cada tienda. <span id="upd"></span></p>
+    <div class="days" id="days" role="group" aria-label="Día"></div>
+    <button class="shareapp" id="shareapp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>Compartir la app</button>
+    <div class="ios" id="ios">Para tenerla como app en tu iPhone: abrila en Safari, tocá <b>Compartir</b> y después <b>Agregar a pantalla de inicio</b>. <button type="button" id="iosx">Entendido</button></div>
+  </div>
+</header>
+
+<style>
+main{display:grid;gap:22px;padding-top:24px;padding-bottom:40px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,24px)}
+h2{font-size:clamp(20px,2.4vw,26px);line-height:1.1;margin:0 0 4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.lab{font-size:13px;color:var(--mute);font-weight:600;margin:12px 0 6px}
+.chip{min-height:42px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+.chip[aria-pressed=true]{background:var(--bb,var(--ink));border-color:var(--bb,var(--ink));color:#fff}
+.chip[aria-pressed=true]::before{content:"✓ "}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:middle}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.sw{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;min-height:44px}
+.sw input{appearance:none;width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;margin:0;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked{background:var(--acc)}.sw input:checked::after{transform:translateX(18px)}
+.link{background:none;border:0;color:var(--acc);font-weight:600;text-decoration:underline;min-height:44px;padding:0 4px}
+</style>
+<main class="wrap">
+  <section class="panel">
+    <h2>¿Con qué pagás?</h2>
+    <p class="sub">Tocá tus bancos y billeteras. Quedan guardados en este navegador.</p>
+    <div class="lab" style="margin-top:0">Los más usados</div>
+    <div class="row" id="banks"></div>
+    <div class="lab">Otros bancos y billeteras</div>
+    <div class="row" id="banks2"></div>
+    <div class="bar">
+      <label class="sw"><input type="checkbox" id="onlyMine"> Mostrar solo mis bancos</label>
+      <button class="link" id="clear" type="button">Desmarcar todos</button>
+    </div>
+  </section>
+
+<style>
+.calc{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 14px}
+.calc label{font-weight:600}
+.money{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding-left:12px;min-height:44px}
+.money span{font:700 18px "Space Grotesk",sans-serif;color:var(--mute)}
+.money input{border:0;background:none;font:700 20px "Space Grotesk",sans-serif;width:9ch;min-height:42px;padding:0 10px 0 4px}
+.money input:focus{outline:none}.money:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.qa{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:14px}
+.best{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.tile{border-radius:16px;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--sc);padding:16px;display:grid;gap:5px;align-content:start;text-align:left;color:var(--ink)}
+.tile .top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:700 18px "Space Grotesk",sans-serif}
+.tile .big{font:700 44px/1 "Space Grotesk",sans-serif;color:var(--ink);margin-top:6px}
+.tile .big small{font-size:16px;color:var(--mute);font-weight:600;margin-left:6px}
+.tile .w{font-weight:600;font-size:15px}
+.tile .m{font-size:14px;color:var(--mute);line-height:1.4}
+.tile .sv{font:700 16px "Space Grotesk",sans-serif;background:var(--lime);color:#0d0e0c;border-radius:10px;padding:4px 10px;justify-self:start}
+.tile .sv.no{background:var(--zone);color:var(--mute)}
+.tile .go{font-size:14px;font-weight:600;color:var(--acc);margin-top:4px}
+.tile.none .big{font-size:20px;color:var(--mute)}
+.cu{display:inline-block;font:600 13px Inter,sans-serif;border:1px solid var(--line);border-radius:99px;padding:1px 9px;color:var(--ink)}
+.bn{display:inline-flex;align-items:center;gap:6px}
+.mono{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:700 9px/1 "Space Grotesk",sans-serif;color:#fff;flex:none}
+</style>
+  <section>
+    <h2 id="bestT">Lo mejor de hoy</h2>
+    <p class="sub" id="bestS"></p>
+    <div class="calc">
+      <label for="amt">¿Cuánto salen las zapatillas?</label>
+      <div class="money"><span>$</span><input id="amt" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Precio en pesos"></div>
+      <button class="qa" data-amt="100000" type="button">$100.000</button><button class="qa" data-amt="150000" type="button">$150.000</button><button class="qa" data-amt="200000" type="button">$200.000</button><button class="qa" data-amt="0" type="button">Borrar</button>
+    </div>
+    <div class="best" id="best"></div>
+  </section>
+
+<style>
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.tab{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;gap:6px}
+.tab[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tab .n{opacity:.65;font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+input[type=search],select,.form input{min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px}
+#q{flex:1 1 220px}
+.list{display:grid;gap:10px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--sc);border-radius:14px;padding:12px 14px}
+.it.mine{background:color-mix(in srgb,var(--lime) 10%,var(--card))}
+.it .t{font-weight:600;font-size:16px;line-height:1.3;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.meta{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:3px}
+.it .pct{font:700 30px/1 "Space Grotesk",sans-serif;text-align:right}
+.it .pct small{display:block;font:500 12px Inter,sans-serif;color:var(--mute);margin-top:4px;white-space:nowrap}
+.it .sv{font-weight:700;color:var(--acc)}.it .sv.no{color:var(--mute);font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px dashed var(--mute);color:var(--mute)}
+.mini{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;color:var(--ink);text-decoration:none;margin-top:8px}
+.empty{padding:26px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:14px}
+@media(max-width:600px){.it{grid-template-columns:minmax(0,1fr)}.it .pct{text-align:left;display:flex;gap:10px;align-items:baseline}.it .pct small{margin:0}.tile .big{font-size:38px}}
+</style>
+  <section class="panel" id="todo">
+    <h2 id="listT">Todas las promos</h2>
+    <p class="sub" id="listS"></p>
+    <div class="tabs" id="cats" role="group" aria-label="Tienda"></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Buscar banco o tienda (ej. Galicia, Moov)" aria-label="Buscar">
+      <select id="sort" aria-label="Ordenar"><option value="save">Mayor ahorro</option><option value="pct">Mayor descuento</option><option value="cuo">Más cuotas</option></select>
+      <label class="sw" style="font-weight:500"><input type="checkbox" id="onlyPct"> Ocultar las que son solo cuotas</label>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+<style>
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:center;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+thead th{font-weight:600;color:var(--mute)}th.today{color:var(--acc)}
+td.c{font-family:"Space Grotesk",sans-serif;font-weight:600}
+td.c[data-v]{background:color-mix(in srgb,var(--lime) calc(var(--a)*1%),transparent)}
+td.c small{display:block;font:500 11px Inter,sans-serif;color:var(--mute)}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.form label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:600}
+.del{min-height:32px;font-size:13px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);margin-top:8px}
+.note{font-size:14px;color:var(--mute);max-width:76ch;margin:0}
+</style>
+  <section class="panel">
+    <h2>La semana de un vistazo</h2>
+    <p class="sub" id="mapnote"></p>
+    <div class="scroll"><table id="map"></table></div>
+  </section>
+
+  <section class="panel">
+    <details>
+      <summary>Agregar una promo que no está</summary>
+      <p class="note" style="margin-top:8px">Para sumar algo que viste en la app del banco o en la tienda. Queda guardado solo en este navegador.</p>
+      <form class="form" id="f">
+        <label>Tienda<input id="f-tie" name="tie" required list="storelist"></label>
+        <label>Banco / billetera<input id="f-ban" name="ban" required list="banklist"></label>
+        <label>Día<select id="f-dia" name="dia"><option value="*">Todos</option><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="7">Domingo</option></select></label>
+        <label>Hasta el<input id="f-has" name="has" type="date"></label>
+        <label>% (0 si es solo cuotas)<input id="f-pct" name="pct" type="number" min="0" max="100" required></label>
+        <label>Cuotas sin interés<input id="f-cuo" name="cuo" type="number" min="0" max="36"></label>
+        <label>Tope<input id="f-tope" name="tope" placeholder="$30.000"></label>
+        <label style="align-self:end"><button class="btn" type="submit">Agregar</button></label>
+      </form>
+      <datalist id="banklist"></datalist><datalist id="storelist"></datalist>
+      <div class="list" id="ownlist" style="margin-top:12px"></div>
+    </details>
+  </section>
+
+  <p class="note">Datos relevados el 17/12/2026 de las páginas de medios de pago de Dexter, Moov y Stock Center, de Cuida el Mango y de Ámbito. Varias promos se informan sin fecha de fin: las tomamos hasta el 31/12. Los porcentajes son los de la cartera general; los segmentos más altos van en la nota de cada promo. Confirmá en la app del banco antes de pagar. Colores e iniciales son referencias, no logos oficiales.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const DN=['','Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const DL=['','lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const ACT='2026-12-17';
+const URL_APP='https://agusramos619-wq.github.io/PROMOS/zapatillas/';
+// Tiendas: [código, nombre, color]
+const ST=[['dx','Dexter','#e3001b'],['mv','Moov','#ff6b00'],['sc','Stock Center','#1f4fd8'],['gr','Grid','#111111'],['os','Open Sports','#00965e'],['sp','Sporting','#0077c8'],['nk','Nike','#5b5b5b'],['ad','Adidas','#2b2b8a'],['pu','Puma','#b0122b']];
+const SN=Object.fromEntries(ST.map(s=>[s[0],s[1]])),SC=Object.fromEntries(ST.map(s=>[s[0],s[2]]));
+// [tiendas, banco, días (1=lun…7=dom, *=todos), desde, hasta, %, tope, cuotas s/i, medio, nota]
+const RAW=[
+['dx,mv','Banco Ciudad','2','2026-07-01','2026-12-31',15,'Sin tope',10,'QR MODO, Buepp o App Ciudad, crédito',''],
+['dx,mv','Galicia','56','2026-12-01','2026-12-31',20,'$30.000 por promo',6,'Débito o crédito Visa, Master, Amex','Éminent: 25%, tope $50.000, 9 cuotas'],
+['dx,mv,sc','Naranja X','12','2026-12-01','2026-12-31',10,'$30.000',9,'Tarjeta Naranja X, plan 9',''],
+['dx,mv','BBVA','2','2026-12-01','2026-12-31',20,'$50.000/mes',6,'MODO, crédito BBVA',''],
+['dx,mv','Mercado Pago','*','2026-12-11','2026-12-24',25,'$30.000 total',3,'QR o tarjeta virtual de Mercado Pago','El tope es por usuario, sumando todos los comercios adheridos'],
+['dx,mv,sc','Comafi','*','2026-12-14','2026-12-20',20,'$30.000',3,'MODO: crédito Visa/Master o débito Visa','Premium Platinum: 6 cuotas, tope $50.000 · Único: 9 cuotas, tope $100.000'],
+['dx,mv,sc,gr,os','BBVA','*','2026-12-17','2026-12-19',30,'$75.000 por marca',6,'QR MODO desde la app BBVA, crédito',''],
+['dx,mv,sc','Credicoop','*','2026-12-16','2026-12-18',20,'$30.000 (el 10% base no tiene tope)',9,'Cabal o Visa Credicoop, pagando con MODO','Sin MODO: 10%. Si cobrás el sueldo en Credicoop: 30%, tope $60.000'],
+['dx,mv','Banco Nación','*','2026-12-18','2026-12-24',30,'$35.000 por compra',12,'QR de la app BNA+','Moov lo anuncia solo para los jueves: confirmá en la app'],
+['dx,mv,sc','Banco Macro','*','2026-12-18','2026-12-23',20,'Sin tope',12,'MODO o NFC, crédito Macro','Platinum: 25% · Selecta: 30%'],
+['dx,mv,sc','ICBC','*','2026-12-19','2026-12-20',25,'$25.000',6,'MODO, Visa/Master ICBC o YOY','Cuenta sueldo: 35%, tope $40.000 · segmentos exclusivos: hasta 40%'],
+['dx,mv','Galicia','*','2026-12-19','2026-12-24',20,'$30.000 por promo',6,'Débito o crédito Visa, Master, Amex','Éminent: 25%, tope $50.000, 12 cuotas'],
+['gr,os,nk,pu','Galicia','*','2026-12-19','2026-12-24',20,'$30.000 por marca',12,'Débito o crédito Visa, Master, Amex','Éminent: 25%, tope $50.000'],
+['dx,mv','Naranja X','*','2026-12-18','2026-12-24',30,'$30.000',9,'Tarjeta Naranja X, plan 9','El cartel dice 12 cuotas y hasta el 25/12: confirmá'],
+['dx,mv,sc','Todos los bancos','*','2026-07-01','2026-12-31',0,'',6,'Crédito Visa o Master bancaria','6 cuotas desde $149.999; 3 cuotas desde $99.999'],
+['dx,mv','Go Cuotas','*','2026-12-01','2026-12-31',0,'',7,'Go Cuotas','Sin monto mínimo'],
+['gr,os','Galicia','5','2026-12-01','2026-12-31',20,'$40.000/mes',6,'Débito o crédito Visa, Master, Amex','Éminent: 25%, tope $50.000/mes'],
+['gr,os','BBVA','2','2026-12-01','2026-12-31',20,'$50.000 por vigencia',6,'QR MODO desde la app BBVA','Sin fecha de fin informada'],
+['gr','Naranja X','2','2026-12-01','2026-12-29',10,'Sin tope',6,'Crédito Naranja X','El reintegro llega en el resumen (hasta 60 días)'],
+['gr,nk','American Express','*','2026-12-01','2026-12-31',0,'',3,'Tarjetas Amex',''],
+['os','Santander','6','2026-12-01','2026-12-31',20,'$50.000/mes',6,'QR de la app Santander o MODO','Requiere Sorpresa Santander'],
+['os,nk,ad','Naranja X','12','2026-12-01','2026-12-29',20,'$30.000 por compra',3,'Crédito Naranja X, Plan Z',''],
+['os','Banco Macro','45','2026-12-01','2026-12-31',20,'No informado',12,'Ver app Macro','Sin fecha de fin informada'],
+['os','Patagonia','567','2026-12-01','2026-12-31',15,'No informado',0,'Visa, Master, Amex, Google/Apple Pay o MODO',''],
+['os,ad','Credicoop','5','2026-12-18','2026-12-18',25,'$30.000 (el 15% base no tiene tope)',9,'Cabal o Visa Credicoop, pagando con MODO','Sin MODO: 15%. Sueldo en Credicoop: 35%, tope $60.000'],
+['os,ad','Banco Nación','567','2026-12-01','2026-12-31',0,'',6,'Crédito Visa o Master BNA','3 o 6 cuotas según el local'],
+['sp','Banco Ciudad','4','2026-12-01','2026-12-31',30,'$15.000',0,'Ver app Ciudad',''],
+['sp','Credicoop','4','2026-12-01','2026-12-31',30,'No informado',0,'Ver app Credicoop','La fuente no es clara con este dato: confirmá'],
+['sp','CencoPay','4','2026-12-01','2026-12-31',20,'$20.000',12,'QR o tarjeta física CencoPay Clásica','Black: 30%, tope $30.000. No acumulable'],
+['sp','Santander','4','2026-12-17','2026-12-17',25,'$60.000',6,'Visa Santander (también MODO, Google/Apple Pay)','Requiere Sorpresa Santander. Solo hoy'],
+['sp,ad','Naranja X','23','2026-12-01','2026-12-30',10,'$10.000 por compra',6,'Crédito Naranja X',''],
+['sp','Banco Macro','36','2026-12-01','2026-12-31',0,'',12,'Crédito Macro',''],
+['sp','Galicia','*','2026-10-01','2026-12-31',0,'',6,'Visa, Master, Amex','Productos seleccionados'],
+['sp','CencoPay','56','2026-12-01','2026-12-31',0,'',12,'QR o tarjeta física CencoPay',''],
+['nk','Galicia','*','2026-12-01','2026-12-31',0,'',9,'Mastercard Galicia',''],
+['nk','ICBC','*','2026-12-01','2026-12-31',0,'',9,'Visa o Master ICBC',''],
+['nk','Banco Nación','*','2026-12-01','2026-12-31',0,'',3,'Crédito Visa o Master BNA',''],
+['nk','CencoPay','*','2026-12-01','2026-12-31',0,'',6,'QR o tarjeta física CencoPay',''],
+['nk','Comafi','*','2026-12-14','2026-12-20',0,'',3,'Visa o Master Comafi, en locales','Premium Platinum: 6 cuotas · Único: 9 cuotas'],
+['ad','Banco Santa Fe','2','2026-12-01','2026-12-31',15,'Sin tope',3,'Crédito Visa o Master Santa Fe','Con pack contratado: 25%'],
+['ad','Galicia','5','2026-12-01','2026-12-31',25,'$50.000/mes',6,'Débito o crédito Galicia','Solo clientes Éminent'],
+['ad','Personal Pay','*','2026-12-01','2026-12-31',20,'No informado',0,'QR o Visa Personal Pay','Sin fecha de fin informada'],
+['ad','Credicoop','2','2026-12-01','2026-12-31',15,'$20.000',3,'MODO con Cabal Credicoop',''],
+['ad','Banco Macro','*','2026-12-01','2026-12-31',0,'',6,'Crédito Macro (también con MODO)',''],
+['ad,pu','ICBC','*','2026-12-01','2026-12-31',0,'',6,'Crédito Visa o Master ICBC',''],
+['pu','Ualá','*','2026-12-01','2026-12-31',20,'No informado',0,'Cupón en la app de Ualá','No acumulable'],
+['pu','MODO','*','2026-12-01','2026-12-31',0,'',6,'Pagando con MODO','']
+];
+const TOP=['Galicia','BBVA','Banco Nación','Mercado Pago','Naranja X','Banco Macro','Santander','ICBC'];
+const BRAND={'Mercado Pago':'#009ee3','Banco Nación':'#0f4c94','Galicia':'#d0530a','Santander':'#d40000','BBVA':'#004481','Banco Macro':'#1c3f94','Naranja X':'#e04800','ICBC':'#c4161c','Credicoop':'#00843d','Comafi':'#003a70','Banco Ciudad':'#00a3e0','Ualá':'#3b5bdb','CencoPay':'#0b7a3e'};
+const INI={'Mercado Pago':'MP','Banco Nación':'BN','Galicia':'GA','Santander':'SA','BBVA':'BB','Banco Macro':'MA','Naranja X':'NX','ICBC':'IC','Credicoop':'CR','Comafi':'CO','Banco Ciudad':'CI','Ualá':'UA','CencoPay':'CP'};
+
+const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const now=new Date();now.setHours(12,0,0,0);
+const WEEK=[...Array(7)].map((_,i)=>{const d=new Date(now);d.setDate(now.getDate()+i);const g=d.getDay();return{k:key(d),wd:g===0?7:g,dd:d.getDate(),mm:d.getMonth()+1}});
+const TODAY=WEEK[0].k;
+let own=LS('zapas-own')||[];
+const D=RAW.map(r=>({tie:r[0].split(','),ban:r[1],dias:r[2],desde:r[3],hasta:r[4],pct:r[5],tope:r[6],cuo:r[7],medio:r[8],nota:r[9]}));
+const all=()=>D.concat(own.map((o,i)=>({...o,own:1,idx:i})));
+const flat=()=>all().flatMap(p=>p.tie.map(t=>({...p,t})));
+const st={day:TODAY,tie:'all',mine:new Set(LS('zapas-banks')||[]),only:LS('zapas-only'),q:'',sort:'save',amt:+(LS('zapas-amt')||0),onlyPct:false};
+if(st.only===null)st.only=st.mine.size>0;
+const money=n=>'$'+Math.round(n).toLocaleString('es-AR');
+const num=s=>{const m=String(s||'').match(/\$\s?([\d.]+)/);return m?+m[1].replace(/\./g,''):null};
+const dayObj=k=>WEEK.find(w=>w.k===k);
+const onDay=(p,k)=>{const w=dayObj(k);return p.desde<=k&&k<=p.hasta&&(p.dias==='*'||p.dias.includes(String(w.wd)))};
+const inWeek=p=>WEEK.some(w=>onDay(p,w.k));
+const useMine=()=>st.only&&st.mine.size>0;
+const rk=b=>{const i=TOP.indexOf(b);return i<0?99:i};
+function saving(p,amt){if(!amt||!p.pct)return null;let r=amt*p.pct/100;const t=String(p.tope||'');let capped=false,unk=false;
+  if(!/sin tope/i.test(t)){const c=num(t);if(c===null)unk=true;else if(r>c){r=c;capped=true}}
+  return{r,capped,unk}}
+const cuotaTxt=(p,amt)=>p.cuo?(amt?p.cuo+' cuotas de '+money(amt/p.cuo):p.cuo+' cuotas s/i'):'';
+const score=p=>{const s=saving(p,st.amt);return s?s.r:(st.amt?0:p.pct)};
+const diasTxt=p=>{const d=p.dias==='*'?'Todos los días':[...p.dias].map(x=>DN[+x]).join(', ');const f=s=>{const[, m,dd]=s.split('-');return +dd+'/'+ +m};return d+(p.hasta<='2026-12-30'||p.desde>='2026-12-02'?' · '+(p.desde===p.hasta?'solo '+f(p.desde):(p.desde>=ACT?'del '+f(p.desde)+' ':'')+'hasta el '+f(p.hasta)):'')};
+const when=()=>{if(st.day==='week')return 'esta semana';const w=dayObj(st.day);return st.day===TODAY?'hoy':'el '+DL[w.wd]+' '+w.dd};
+const bname=b=>`<span class="bn">${BRAND[b]?`<span class="mono" style="background:${BRAND[b]}">${INI[b]}</span>`:''}${esc(b)}</span>`;
+function base(){let A=flat().filter(p=>st.day==='week'?inWeek(p):onDay(p,st.day));if(useMine())A=A.filter(p=>st.mine.has(p.ban));return A}
+const cmp=(a,b)=>score(b)-score(a)||b.pct-a.pct||b.cuo-a.cuo||rk(a.ban)-rk(b.ban);
+
+function renderDays(){
+  $('days').innerHTML=WEEK.map(w=>{const n=flat().filter(p=>p.pct&&onDay(p,w.k)).length;return `<button class="day" data-d="${w.k}" aria-pressed="${st.day===w.k}">${w.k===TODAY?'Hoy':DN[w.wd]}<small>${DN[w.wd]} ${w.dd}/${w.mm}</small><span class="n">${n} promos</span></button>`}).join('')+`<button class="day" data-d="week" aria-pressed="${st.day==='week'}">Semana<small>7 días</small></button>`;
+}
+function renderBanks(){
+  const banks=[...new Set(all().map(p=>p.ban))].filter(b=>b!=='Todos los bancos').sort((a,b)=>a.localeCompare(b,'es'));
+  const chip=b=>`<button class="chip" ${BRAND[b]?`style="--bb:${BRAND[b]}"`:''} data-b="${esc(b)}" aria-pressed="${st.mine.has(b)}">${BRAND[b]&&!st.mine.has(b)?`<span class="dot" style="background:${BRAND[b]}"></span>`:''}${esc(b)}</button>`;
+  $('banks').innerHTML=TOP.filter(b=>banks.includes(b)).map(chip).join('');
+  $('banks2').innerHTML=banks.filter(b=>!TOP.includes(b)).map(chip).join('');
+  $('banklist').innerHTML=banks.map(b=>`<option value="${esc(b)}">`).join('');
+  $('storelist').innerHTML=ST.map(s=>`<option value="${esc(s[1])}">`).join('');
+  $('onlyMine').checked=st.only;$('clear').style.visibility=st.mine.size?'visible':'hidden';
+}
+function renderBest(){
+  const A=base();
+  $('bestT').textContent='Lo mejor '+(st.day==='week'?'de la semana':st.day===TODAY?'de hoy':'del '+DL[dayObj(st.day).wd]+' '+dayObj(st.day).dd);
+  $('bestS').textContent=(useMine()?'Con tus bancos ('+st.mine.size+').':st.mine.size?'Con todos los bancos (activá «solo mis bancos» para filtrar).':'Con todos los bancos. Marcá los tuyos arriba para ver solo lo que te sirve.')+' Tocá una tienda para ver todas sus promos.';
+  const tiles=ST.map(([c,n,col])=>{
+    const P=A.filter(p=>p.t===c).sort(cmp);const d=P.find(p=>p.pct)||null;const cu=P.reduce((m,p)=>p.cuo>m.cuo?p:m,{cuo:0});
+    return{c,n,col,P,d,cu,s:d?score(d):-1};
+  }).sort((a,b)=>b.s-a.s);
+  $('best').innerHTML=tiles.map(({c,n,col,P,d,cu})=>{
+    const head=`<span class="top">${esc(n)}${cu.cuo?`<span class="cu">hasta ${cu.cuo} cuotas</span>`:''}</span>`;
+    if(!P.length)return `<button class="tile none" style="--sc:${col}" data-go="${c}">${head}<span class="big">Sin promos</span><span class="m">${useMine()?'con tus bancos ':''}${esc(when())}</span></button>`;
+    if(!d)return `<button class="tile" style="--sc:${col}" data-go="${c}">${head}<span class="big">${cu.cuo}<small>cuotas s/i</small></span><span class="m">Sin descuento ${esc(when())}. ${bname(cu.ban)}</span>${st.amt?`<span class="sv no">${cu.cuo} cuotas de ${money(st.amt/cu.cuo)}</span>`:''}<span class="go">Ver ${P.length>1?'las '+P.length+' promos':'detalle'} →</span></button>`;
+    const sv=saving(d,st.amt);
+    return `<button class="tile" style="--sc:${col}" data-go="${c}">${head}<span class="big">${d.pct}%</span><span class="w">${bname(d.ban)}</span>${sv?`<span class="sv">Ahorrás ${money(sv.r)}${sv.capped?' (tope)':''}${sv.unk?' · tope: ver app':''}</span>`:''}<span class="m">Tope ${esc(d.tope||'—')}${d.cuo?' · '+esc(cuotaTxt(d,st.amt)):''}</span>${st.day==='week'?`<span class="m">${esc(diasTxt(d))}</span>`:''}<span class="go">Ver ${P.length>1?'las '+P.length+' promos':'detalle'} →</span></button>`;
+  }).join('');
+}
+function card(p){
+  const sv=saving(p,st.amt),m=st.mine.has(p.ban),col=SC[p.t]||'#888';
+  const share=`${p.pct?p.pct+'% ':''}${p.cuo?(p.pct?'+ ':'')+p.cuo+' cuotas sin interés ':''}en ${SN[p.t]||p.t} con ${p.ban} (${diasTxt(p).toLowerCase()})${p.tope&&!/no informado/i.test(p.tope)?'. Tope: '+p.tope:''}. Más promos: ${URL_APP}`;
+  return `<article class="it${m?' mine':''}" style="--sc:${col}"><div><div class="t">${bname(p.ban)}<span class="tag" style="border-style:solid;border-color:${col};color:var(--ink)">${esc(SN[p.t]||p.t)}</span>${p.own?'<span class="tag">propia</span>':''}</div>
+  <div class="meta">${p.pct?`<span>Tope ${esc(p.tope||'—')}</span>`:''}${p.cuo?`<span>${esc(cuotaTxt(p,st.amt))}</span>`:''}<span>${esc(p.medio||'')}</span></div>
+  ${p.nota?`<div class="meta"><span>${esc(p.nota)}</span></div>`:''}
+  ${sv?`<div class="meta"><span class="sv">Ahorrás ${money(sv.r)}${sv.capped?' (tope)':''}${sv.unk?' · tope: ver app':''} · pagás ${money(st.amt-sv.r)}</span></div>`:''}
+  ${p.own?`<button class="del" data-del="${p.idx}" type="button">Quitar</button>`:`<a class="mini" data-share="${esc(share)}" href="https://wa.me/?text=${encodeURIComponent(share)}" target="_blank" rel="noopener">Compartir</a>`}</div>
+  <div class="pct">${p.pct?p.pct+'%':p.cuo+'<span style="font-size:15px"> cuotas</span>'}<small>${esc(diasTxt(p))}</small></div></article>`;
+}
+function renderList(){
+  const q=st.q.trim().toLowerCase();const A=base();
+  $('cats').innerHTML=[['all','Todas']].concat(ST.map(s=>[s[0],s[1]])).map(([k,n])=>{const c=A.filter(p=>k==='all'||p.t===k).length;return `<button class="tab" data-c="${k}" aria-pressed="${st.tie===k}">${esc(n)} <span class="n">${c}</span></button>`}).join('');
+  let L=A.filter(p=>st.tie==='all'||p.t===st.tie);
+  if(st.onlyPct)L=L.filter(p=>p.pct);
+  if(q)L=L.filter(p=>(p.ban+' '+(SN[p.t]||p.t)+' '+p.medio).toLowerCase().includes(q));
+  L.sort(st.sort==='pct'?(a,b)=>b.pct-a.pct||b.cuo-a.cuo:st.sort==='cuo'?(a,b)=>b.cuo-a.cuo||b.pct-a.pct:(a,b)=>(st.mine.has(b.ban)-st.mine.has(a.ban))||cmp(a,b));
+  $('listT').textContent=(st.tie==='all'?'Todas las promos ':'Promos en '+SN[st.tie]+' ')+(st.day==='week'?'de la semana':st.day===TODAY?'de hoy':'del '+DL[dayObj(st.day).wd]);
+  $('listS').textContent=L.length+(L.length===1?' promo':' promos')+(useMine()?' con tus bancos':'')+'.';
+  $('list').innerHTML=L.length?L.map(card).join(''):`<div class="empty">No hay promos para este filtro. Probá con otro día o tienda${useMine()?', o apagá «solo mis bancos»':''}.</div>`;
+}
+function renderMap(){
+  let A=flat().filter(p=>p.pct&&(st.tie==='all'||p.t===st.tie));
+  if(useMine())A=A.filter(p=>st.mine.has(p.ban));
+  const banks=[...new Set(A.filter(inWeek).map(p=>p.ban))].sort((a,b)=>(st.mine.has(b)-st.mine.has(a))||rk(a)-rk(b)||a.localeCompare(b,'es'));
+  $('mapnote').textContent='El mejor descuento de cada banco por día'+(st.tie==='all'?', en cualquier tienda.':' en '+SN[st.tie]+'.')+' Cuanto más verde, más conviene; abajo, dónde.';
+  const head=`<thead><tr><th>Banco</th>${WEEK.map(w=>`<th class="${w.k===TODAY?'today':''}">${w.k===TODAY?'Hoy':DN[w.wd]} ${w.dd}</th>`).join('')}</tr></thead>`;
+  const body=banks.map(b=>`<tr><td>${st.mine.has(b)?'<b>'+bname(b)+'</b>':bname(b)}</td>${WEEK.map(w=>{const P=A.filter(p=>p.ban===b&&onDay(p,w.k)).sort((x,y)=>y.pct-x.pct);if(!P.length)return '<td class="c" style="color:var(--line)">·</td>';const v=P[0].pct;const where=[...new Set(P.filter(p=>p.pct===v).map(p=>SN[p.t]))];return `<td class="c" data-v style="--a:${Math.round(10+v*1.4)}">${v}%<small>${esc(where.length>2?where.length+' tiendas':where.join(', '))}</small></td>`}).join('')}</tr>`).join('');
+  $('map').innerHTML=head+'<tbody>'+body+'</tbody>';
+}
+function renderCalc(){$('sort').value=st.sort;const a=$('amt');if(document.activeElement!==a)a.value=st.amt?st.amt.toLocaleString('es-AR'):''}
+function render(){renderCalc();renderDays();renderBanks();renderBest();renderList();renderMap();$('ownlist').innerHTML=own.map((o,i)=>card({...o,own:1,idx:i,t:o.tie[0]})).join('')}
+function toggleBank(b){st.mine.has(b)?st.mine.delete(b):st.mine.add(b);if(st.mine.size===1&&LS('zapas-only')===null)st.only=true;SS('zapas-banks',[...st.mine]);render()}
+
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+function doShare(text,url){
+  if(navigator.share){navigator.share({title:'Promos de zapatillas',text,url}).catch(()=>{});return}
+  const s=text+' '+url;
+  if(navigator.clipboard)navigator.clipboard.writeText(s).then(()=>toast('Link copiado: pegalo donde quieras')).catch(()=>toast(url));else toast(url)}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[data-share]');
+  if(a){if(navigator.share){e.preventDefault();navigator.share({text:a.dataset.share}).catch(()=>{})}return}
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.amt!==undefined){st.amt=+t.dataset.amt;SS('zapas-amt',st.amt);render();return}
+  if(t.dataset.d!==undefined){st.day=t.dataset.d;render()}
+  else if(t.dataset.go){st.tie=t.dataset.go;render();$('todo').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+  else if(t.dataset.c){st.tie=t.dataset.c;render()}
+  else if(t.dataset.b!==undefined)toggleBank(t.dataset.b);
+  else if(t.dataset.del!==undefined){own.splice(+t.dataset.del,1);SS('zapas-own',own);render()}
+  else if(t.id==='shareapp')doShare('Mirá dónde conviene comprar zapatillas hoy según tu banco:',URL_APP);
+  else if(t.id==='iosx'){$('ios').style.display='none';SS('zapas-ios-ok',true)}
+  else if(t.id==='clear'){st.mine.clear();SS('zapas-banks',[]);render()}
+});
+$('q').addEventListener('input',e=>{st.q=e.target.value;renderList()});
+$('amt').addEventListener('input',e=>{const v=+e.target.value.replace(/\D/g,'');e.target.value=v?v.toLocaleString('es-AR'):'';st.amt=v;SS('zapas-amt',v);renderBest();renderList()});
+$('sort').addEventListener('change',e=>{st.sort=e.target.value;renderList()});
+$('onlyPct').addEventListener('change',e=>{st.onlyPct=e.target.checked;renderList()});
+$('onlyMine').addEventListener('change',e=>{st.only=e.target.checked;SS('zapas-only',st.only);render()});
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();const f=new FormData(e.target);const name=f.get('tie').trim();const s=ST.find(x=>x[1].toLowerCase()===name.toLowerCase());
+  own.push({tie:[s?s[0]:name],ban:f.get('ban').trim(),dias:f.get('dia'),desde:TODAY,hasta:f.get('has')||'2099-12-31',pct:Math.min(100,Math.max(0,+f.get('pct')||0)),tope:f.get('tope').trim(),cuo:+f.get('cuo')||0,medio:'',nota:''});
+  SS('zapas-own',own);e.target.reset();render();
+});
+$('upd').textContent='Actualizado el 17/12/2026 · '+flat().filter(p=>p.pct).length+' descuentos y '+flat().filter(p=>!p.pct).length+' planes de cuotas';
+render();
+if('serviceWorker' in navigator&&location.hostname.endsWith('github.io')){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
+{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),inst=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ if(ios&&!inst&&!LS('zapas-ios-ok'))$('ios').style.display='block';}
+}
+</script>
+</body>
+</html>

@@ -12,6 +12,10 @@ App web instalable (PWA) que muestra dónde conviene pagar cada día: descuentos
 | `sw.js` | Service worker: guarda la app para usarla sin conexión |
 | `icons/` | Íconos de la app |
 
+## Promos de zapatillas
+
+La carpeta `zapatillas/` es una segunda app con la misma idea, por tienda de zapatillas (Dexter, Moov, Stock Center, Grid, Open Sports, Sporting, Nike, Adidas, Puma) y con cuotas sin interés. Queda en `https://agusramos619-wq.github.io/PROMOS/zapatillas/`. Las promos están dentro de `zapatillas/index.html` (lista `RAW`); si cambiás ese archivo, subí `VERSION` en `zapatillas/sw.js`.
+
 ## Publicar en GitHub Pages
 
 1. Entrá a github.com y creá un repositorio nuevo, **público**, llamado `promos`.

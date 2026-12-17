@@ -1,0 +1,16 @@
+{
+  "name": "Promos de zapatillas",
+  "short_name": "Zapas",
+  "description": "Dónde conviene comprar zapatillas hoy: descuentos bancarios y cuotas sin interés por tienda.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f2f3ee",
+  "theme_color": "#0d0e0c",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
